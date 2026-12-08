@@ -17,10 +17,10 @@ This repository contrasts two distinct AWS compute strategies over a shared resi
 ## 🏗 Architecture Diagrams
 
 ### Case 1: Amazon EC2 + Auto Scaling Group (Savings Plans / RI)
-![Case 1 Architecture](docs/images/case-1-ec2-architecture.png)
+![Case 1 Architecture](docs/images/case-1.png)
 
 ### Case 2: Amazon ECS Fargate (Serverless Containers)
-![Case 2 Architecture](docs/images/case-2-fargate-architecture.png)
+![Case 2 Architecture](docs/images/case-2.png)
 
 ---
 
