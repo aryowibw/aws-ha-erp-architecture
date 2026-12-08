@@ -1,0 +1,39 @@
+name: CI/CD - Build, Scan & Terraform Validate
+on:
+  push:
+    branches: [ main ]
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  terraform-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - name: Validate Terraform Modules
+        run: |
+          for dir in terraform/shared-foundation terraform/case-1-ec2-savings-plan terraform/case-2-ecs-fargate; do
+            terraform -chdir=\$dir init -backend=false
+            terraform -chdir=\$dir validate
+          done
+
+  build-and-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./docker/Dockerfile
+          push: false
+          load: true
+          tags: laravel-erp-app:\${{ github.sha }}
+      - uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: laravel-erp-app:\${{ github.sha }}
+          format: 'table'
+          exit-code: '1'
+          ignore-unfixed: true
+          severity: 'CRITICAL'
